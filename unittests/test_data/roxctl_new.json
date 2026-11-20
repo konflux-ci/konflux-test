@@ -1,0 +1,211 @@
+{
+  "roxctl_new": [
+    {
+      "cve": "CVE-2025-60753",
+      "advisory": [
+        {
+          "name": "RHSA-2025:20936",
+          "link": "https://access.redhat.com/errata/RHSA-2025:20936"
+        },
+        {
+          "name": "RHSA-2025:20937",
+          "link": "https://access.redhat.com/errata/RHSA-2025:20937"
+        }
+      ],
+      "summary": "A critical vulnerability in libarchive.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2025-60753"
+      ],
+      "fixedBy": "0:3.5.3-6.el9_6",
+      "severity": "CRITICAL_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "libarchive",
+          "version": "3.5.3-5.el9_6",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-30571",
+      "advisory": [],
+      "summary": "An unpatched critical vulnerability in libarchive.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2023-30571"
+      ],
+      "fixedBy": "",
+      "severity": "CRITICAL_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "libarchive",
+          "version": "3.5.3-5.el9_6",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-5914",
+      "advisory": [
+        {
+          "name": "RHSA-2025:14130",
+          "link": "https://access.redhat.com/errata/RHSA-2025:14130"
+        }
+      ],
+      "summary": "A high severity vulnerability in libarchive.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2025-5914"
+      ],
+      "fixedBy": "0:3.5.3-6.el9_6",
+      "severity": "IMPORTANT_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "libarchive",
+          "version": "3.5.3-5.el9_6",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-12345",
+      "advisory": [],
+      "summary": "An unpatched high severity vulnerability affecting multiple components.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2024-12345"
+      ],
+      "fixedBy": "",
+      "severity": "IMPORTANT_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "openssl-libs",
+          "version": "3.0.7-27.el9",
+          "source": "var/lib/rpm"
+        },
+        {
+          "component": "openssl",
+          "version": "3.0.7-27.el9",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-33602",
+      "advisory": [
+        {
+          "name": "RHSA-2024:5363",
+          "link": "https://access.redhat.com/errata/RHSA-2024:5363"
+        }
+      ],
+      "summary": "A medium severity vulnerability in glibc.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2024-33602"
+      ],
+      "fixedBy": "0:2.34-100.el9_4.4",
+      "severity": "MODERATE_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "glibc",
+          "version": "2.34-100.el9_4.2",
+          "source": "var/lib/rpm"
+        },
+        {
+          "component": "glibc-common",
+          "version": "2.34-100.el9_4.2",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2021-20197",
+      "advisory": [],
+      "summary": "An unpatched medium severity vulnerability in binutils.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2021-20197"
+      ],
+      "fixedBy": "",
+      "severity": "MODERATE_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "binutils",
+          "version": "2.35.2-63.el9",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2022-29458",
+      "advisory": [
+        {
+          "name": "RHSA-2025:12876",
+          "link": "https://access.redhat.com/errata/RHSA-2025:12876"
+        }
+      ],
+      "summary": "A low severity vulnerability in ncurses.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2022-29458"
+      ],
+      "fixedBy": "0:6.2-10.20210508.el9_6.2",
+      "severity": "LOW_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "ncurses-base",
+          "version": "6.2-10.20210508.el9",
+          "source": "var/lib/rpm"
+        },
+        {
+          "component": "ncurses-libs",
+          "version": "6.2-10.20210508.el9",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2021-3572",
+      "advisory": [],
+      "summary": "An unpatched low severity vulnerability in pip.",
+      "links": [
+        "https://access.redhat.com/security/cve/CVE-2021-3572"
+      ],
+      "fixedBy": "",
+      "severity": "LOW_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "python3-pip-wheel",
+          "version": "21.3.1-1.el9",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-5918",
+      "advisory": [],
+      "summary": "A low severity vulnerability with no links.",
+      "links": [],
+      "fixedBy": "",
+      "severity": "LOW_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "libarchive1",
+          "version": "3.5.3-5.el9_6",
+          "source": "var/lib/rpm"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-5917",
+      "advisory": [],
+      "summary": "A low severity vulnerability with non-redhat link.",
+      "links": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-5917"
+      ],
+      "fixedBy": "",
+      "severity": "LOW_VULNERABILITY_SEVERITY",
+      "components": [
+        {
+          "component": "libarchive2",
+          "version": "3.5.3-5.el9_6",
+          "source": "var/lib/rpm"
+        }
+      ]
+    }
+  ]
+}
