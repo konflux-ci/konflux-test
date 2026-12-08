@@ -2738,55 +2738,84 @@ Dangerous globals: 0"
 # write_fips_report tests
 
 @test "write_fips_report: assembles report from fragment files" {
-    local out dir
+    local out dir map
     out=$(mktemp)
     dir=$(mktemp -d)
+    map=$(mktemp)
     printf '{"image":"img1","result":"SUCCESS"}' > "${dir}/fragment-0001.json"
     printf '{"image":"img2","result":"FAILURE","findings":[{"rpm":"openssl-libs"}]}' > "${dir}/fragment-0002.json"
-    run write_fips_report "${out}" "${dir}" 2 1 1 0 0
+    printf '{"mybundle.v1.0.0":["img1","img2"]}' > "${map}"
+    run write_fips_report "${out}" "${dir}" 2 1 1 0 0 "${map}"
     [ "$status" -eq 0 ]
     local result
     result=$(jq -c '.' "${out}")
-    rm -f "${out}"
+    rm -f "${out}" "${map}"
     rm -rf "${dir}"
     [ "$(echo "${result}" | jq '.summary.total')" = "2" ]
     [ "$(echo "${result}" | jq '.summary.successes')" = "1" ]
     [ "$(echo "${result}" | jq '.summary.failures')" = "1" ]
-    [ "$(echo "${result}" | jq '.images | length')" = "2" ]
-    [ "$(echo "${result}" | jq -r '.images[0].image')" = "img1" ]
-    [ "$(echo "${result}" | jq -r '.images[1].result')" = "FAILURE" ]
+    [ "$(echo "${result}" | jq '.bundles | length')" = "1" ]
+    [ "$(echo "${result}" | jq -r '.bundles[0].bundle')" = "mybundle.v1.0.0" ]
+    [ "$(echo "${result}" | jq '.bundles[0].images | length')" = "2" ]
+    [ "$(echo "${result}" | jq -r '.bundles[0].images[0].image')" = "img1" ]
+    [ "$(echo "${result}" | jq -r '.bundles[0].images[1].result')" = "FAILURE" ]
 }
 
 @test "write_fips_report: report has timestamp in UTC ISO format" {
-    local out dir
+    local out dir map
     out=$(mktemp)
     dir=$(mktemp -d)
+    map=$(mktemp)
     printf '{"image":"img1","result":"SUCCESS"}' > "${dir}/fragment-0001.json"
-    run write_fips_report "${out}" "${dir}" 1 1 0 0 0
+    printf '{"mybundle.v1.0.0":["img1"]}' > "${map}"
+    run write_fips_report "${out}" "${dir}" 1 1 0 0 0 "${map}"
     [ "$status" -eq 0 ]
     local ts
     ts=$(jq -r '.timestamp' "${out}")
-    rm -f "${out}"
+    rm -f "${out}" "${map}"
     rm -rf "${dir}"
     [[ "${ts}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
 }
 
-@test "write_fips_report: empty fragments dir produces empty images array" {
-    local out dir
+@test "write_fips_report: empty bundle map produces empty bundles array" {
+    local out dir map
     out=$(mktemp)
     dir=$(mktemp -d)
-    run write_fips_report "${out}" "${dir}" 0 0 0 0 0
+    map=$(mktemp)
+    printf '{}' > "${map}"
+    run write_fips_report "${out}" "${dir}" 0 0 0 0 0 "${map}"
     [ "$status" -eq 0 ]
     local result
     result=$(jq -c '.' "${out}")
-    rm -f "${out}"
+    rm -f "${out}" "${map}"
     rm -rf "${dir}"
-    [ "$(echo "${result}" | jq '.images | length')" = "0" ]
+    [ "$(echo "${result}" | jq '.bundles | length')" = "0" ]
     [ "$(echo "${result}" | jq '.summary.total')" = "0" ]
 }
 
+@test "write_fips_report: multiple bundles each get their own images" {
+    local out dir map
+    out=$(mktemp)
+    dir=$(mktemp -d)
+    map=$(mktemp)
+    printf '{"image":"img1","result":"SUCCESS"}' > "${dir}/fragment-0001.json"
+    printf '{"image":"img2","result":"FAILURE"}' > "${dir}/fragment-0002.json"
+    printf '{"bundle-a.v1.0.0":["img1"],"bundle-b.v2.0.0":["img2"]}' > "${map}"
+    run write_fips_report "${out}" "${dir}" 2 1 1 0 0 "${map}"
+    [ "$status" -eq 0 ]
+    local result
+    result=$(jq -c '.' "${out}")
+    rm -f "${out}" "${map}"
+    rm -rf "${dir}"
+    [ "$(echo "${result}" | jq '.bundles | length')" = "2" ]
+    [ "$(echo "${result}" | jq -r '.bundles[0].bundle')" = "bundle-a.v1.0.0" ]
+    [ "$(echo "${result}" | jq '.bundles[0].images | length')" = "1" ]
+    [ "$(echo "${result}" | jq -r '.bundles[1].bundle')" = "bundle-b.v2.0.0" ]
+    [ "$(echo "${result}" | jq -r '.bundles[1].images[0].result')" = "FAILURE" ]
+}
+
 @test "write_fips_report: missing output_file returns 2" {
-    run write_fips_report "" "/tmp" 0 0 0 0 0
+    run write_fips_report "" "/tmp" 0 0 0 0 0 "/tmp/map.json"
     [ "$status" -eq 2 ]
     [[ "$output" == *"Missing parameter: output_file"* ]]
 }
@@ -2794,8 +2823,19 @@ Dangerous globals: 0"
 @test "write_fips_report: missing fragments_dir returns 2" {
     local out
     out=$(mktemp)
-    run write_fips_report "${out}" "" 0 0 0 0 0
+    run write_fips_report "${out}" "" 0 0 0 0 0 "/tmp/map.json"
     rm -f "${out}"
     [ "$status" -eq 2 ]
     [[ "$output" == *"Missing parameter: fragments_dir"* ]]
+}
+
+@test "write_fips_report: missing bundle_image_map_file returns 2" {
+    local out dir
+    out=$(mktemp)
+    dir=$(mktemp -d)
+    run write_fips_report "${out}" "${dir}" 0 0 0 0 0 ""
+    rm -f "${out}"
+    rm -rf "${dir}"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"Missing parameter: bundle_image_map_file"* ]]
 }
