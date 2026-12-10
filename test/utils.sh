@@ -2165,6 +2165,7 @@ with open(output_file, "w") as f:
 # Assemble a complete FIPS scan report from per-image JSON fragments.
 # Args: output_file, fragments_dir, total, successes, failures, warnings, errors
 # fragments_dir contains fragment-*.json files written by make_fips_per_image_result.
+# bundle_image_map_file is a JSON file mapping bundle CSV name to list of image pullspecs.
 # Summary counters are caller-managed and not validated against the fragment files.
 write_fips_report() {
   local output_file="${1}"
@@ -2174,6 +2175,7 @@ write_fips_report() {
   local failures="${5}"
   local warnings="${6}"
   local errors="${7}"
+  local bundle_image_map_file="${8}"
 
   if [ -z "${output_file}" ]; then
     echo "write_fips_report: Missing parameter: output_file" >&2
@@ -2181,6 +2183,10 @@ write_fips_report() {
   fi
   if [ -z "${fragments_dir}" ]; then
     echo "write_fips_report: Missing parameter: fragments_dir" >&2
+    return 2
+  fi
+  if [ -z "${bundle_image_map_file}" ]; then
+    echo "write_fips_report: Missing parameter: bundle_image_map_file" >&2
     return 2
   fi
 
@@ -2192,11 +2198,16 @@ from datetime import datetime, timezone
 
 output_file, fragments_dir = sys.argv[1], sys.argv[2]
 total, successes, failures, warnings, errors = (int(x) for x in sys.argv[3:8])
+bundle_image_map_file = sys.argv[8]
 
-images = []
+image_results = {}
 for f in sorted(glob.glob(fragments_dir + "/fragment-*.json")):
     with open(f) as fh:
-        images.append(json.load(fh))
+        item = json.load(fh)
+        image_results[item["image"]] = item
+
+with open(bundle_image_map_file) as fh:
+    bundle_map = json.load(fh)
 
 report = {
     "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -2205,13 +2216,19 @@ report = {
         "successes": successes,
         "failures": failures,
         "warnings": warnings,
-        "errors": errors
+        "errors": errors,
     },
-    "images": images
+    "bundles": [
+        {
+            "bundle": name,
+            "images": [image_results[img] for img in images if img in image_results],
+        }
+        for name, images in bundle_map.items()
+    ],
 }
 with open(output_file, "w") as fh:
     json.dump(report, fh, separators=(",", ":"))
-' "${output_file}" "${fragments_dir}" "${total}" "${successes}" "${failures}" "${warnings}" "${errors}"; then
+' "${output_file}" "${fragments_dir}" "${total}" "${successes}" "${failures}" "${warnings}" "${errors}" "${bundle_image_map_file}"; then
     echo "write_fips_report: Failed to write FIPS report to ${output_file}" >&2
     return 1
   fi
