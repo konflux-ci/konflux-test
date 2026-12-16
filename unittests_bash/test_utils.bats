@@ -219,6 +219,7 @@ EOF
             return 1
         fi
     }
+    export -f opm
 
     get_retry_expected_output() {
         local -r interval=${RETRY_INTERVAL:-5}

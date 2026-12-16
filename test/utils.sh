@@ -675,6 +675,37 @@ get_target_fbc_catalog_image() {
   echo "$INDEX_IMAGE:$ocp_version"
 }
 
+# Stage each render privately so retries cannot publish a partial catalog.
+make_opm_render_cache() (
+  if [[ $# != 2 || -z "${1:-}" || -z "${2:-}" ]]; then
+    echo "Usage: make_opm_render_cache <target> <cache file>" >&2
+    return 2
+  fi
+  local target=$1 cache_file=$2 staging
+  staging=$(mktemp -d "$(dirname -- "$cache_file")/.render.XXXXXXXX") || return 1
+  trap 'rm -rf -- "$staging"' EXIT
+
+  # Older opm resolves credentials by host. Give only this render a Docker
+  # config with the matching repository credential stored under its hostname.
+  local config=${REGISTRY_AUTH_FILE:-${DOCKER_CONFIG:-$HOME/.docker}/config.json}
+  if [[ -n "${OPM_RENDER_AUTH_REGISTRY:-}" && "$target" == "$OPM_RENDER_AUTH_REGISTRY/"* &&
+        ( -n "${REGISTRY_AUTH_FILE:-}" || -f "$config" ) ]]; then
+    if [[ ! -f "$config" || ! -r "$config" ]]; then
+      echo "make_opm_render_cache: cannot read registry auth file: $config" >&2
+      return 1
+    fi
+    mkdir "$staging/.docker" || return 1
+    (umask 077; AUTHFILE="$config" select-oci-auth "$target" > "$staging/.docker/config.json") || return 1
+    export HOME="$staging" DOCKER_CONFIG="$staging/.docker" REGISTRY_AUTH_FILE="$staging/.docker/config.json"
+  fi
+
+  # Use bash -c so each attempt truncates the file before running opm.
+  # Redirecting retry itself would open the file only once and append the
+  # next attempt's output to any partial render left by a failed attempt.
+  retry bash -c "opm render \"\$1\" > \"\$2\"" _ "$target" "$staging/catalog" || return 1
+  mv -- "$staging/catalog" "$cache_file"
+)
+
 # This function can be used to render catalogs using a dedicated cache directory.
 # It will make it easier to share processing of the catalogs within functions and
 # outside of them.
@@ -725,9 +756,9 @@ render_opm() {
   local FINAL_DIR="$CACHE_DIR/$CACHE_SUBDIR"
   local CATALOG_FILE="$FINAL_DIR/catalog"
 
-  if [[ ! -d "$FINAL_DIR" ]]; then
-    mkdir -p "$FINAL_DIR"
-    if ! retry opm render "$RENDER_TARGET" > "$CATALOG_FILE"; then
+  if [[ ! -f "$CATALOG_FILE" ]]; then
+    mkdir -p "$FINAL_DIR" || exit 1
+    if ! make_opm_render_cache "$RENDER_TARGET" "$CATALOG_FILE"; then
       echo "render_opm: could not render catalog $RENDER_TARGET" >&2
       exit 1
     fi
