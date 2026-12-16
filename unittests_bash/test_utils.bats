@@ -106,26 +106,26 @@ setup() {
         elif [[ $1 == "inspect" && $2 == "--raw" && $3 == "docker://registry/fbc-fragment@label-array-valid" ]]; then
             echo $INDEX_JSON
         elif [[ $1 == "inspect" && $2 == --override-arch=* && $3=="--no-tags" && $4 == "docker://registry/fbc-fragment@label-array-valid" ]]; then
-            echo '{"Labels": {"com.redhat.fbc.openshift.version": ["v4.19","v4.20","v4.21"]}}'
+            echo '{"Labels": {"dev.konflux-ci.fbc.openshift.versions": ["v4.19","v4.20","v4.21"]}}'
 
         # registry/fbc-fragment@label-not-array
         elif [[ $1 == "inspect" && $2 == "--raw" && $3 == "docker://registry/fbc-fragment@label-not-array" ]]; then
             echo $INDEX_JSON
         elif [[ $1 == "inspect" && $2 == --override-arch=* && $3=="--no-tags" && $4 == "docker://registry/fbc-fragment@label-not-array" ]]; then
-            echo '{"Labels": {"com.redhat.fbc.openshift.version":"v4.19"}}'
+            echo '{"Labels": {"dev.konflux-ci.fbc.openshift.versions":"v4.19"}}'
 
 
         # registry/fbc-fragment@label-empty-array
         elif [[ $1 == "inspect" && $2 == "--raw" && $3 == "docker://registry/fbc-fragment@label-empty-array" ]]; then
             echo $INDEX_JSON
         elif [[ $1 == "inspect" && $2 == --override-arch=* && $3=="--no-tags" && $4 == "docker://registry/fbc-fragment@label-empty-array" ]]; then
-            echo '{"Labels": {"com.redhat.fbc.openshift.version":[]}}'
+            echo '{"Labels": {"dev.konflux-ci.fbc.openshift.versions":[]}}'
 
         # label-array-invalid-item
         elif [[ $1 == "inspect" && $2 == "--raw" && $3 == "docker://registry/fbc-fragment@label-array-invalid-item" ]]; then
             echo $INDEX_JSON
         elif [[ $1 == "inspect" && $2 == --override-arch=* && $3=="--no-tags" && $4 == "docker://registry/fbc-fragment@label-array-invalid-item" ]]; then
-            echo '{"Labels": {"com.redhat.fbc.openshift.version":["v4.19", "4.19", "vv5.0"]}}'
+            echo '{"Labels": {"dev.konflux-ci.fbc.openshift.versions":["v4.19", "4.19", "vv5.0"]}}'
 
 
 
@@ -576,7 +576,7 @@ teardown() {
 }
 
 @test "Get OCP version from fragment: registry/fbc-fragment@label-array-valid (label present -> returns JSON array)" {
-    # What it tests: reads com.redhat.fbc.openshift.version and returns the JSON array as output.
+    # What it tests: reads dev.konflux-ci.fbc.openshift.versions and returns the JSON array as output.
     run get_ocp_version_from_fbc_fragment registry/fbc-fragment@label-array-valid
     EXPECTED_RESPONSE='["v4.19","v4.20","v4.21"]'
     [[ "${EXPECTED_RESPONSE}" = "${output}" && "$status" -eq 0 ]]
@@ -585,7 +585,7 @@ teardown() {
 @test "Get OCP version from fragment: registry/fbc-fragment@label-not-array (label present but not array -> error)" {
     # What it tests: label must be a JSON array, not a string/object/etc.
     run get_ocp_version_from_fbc_fragment registry/fbc-fragment@label-not-array
-    EXPECTED_RESPONSE="get_ocp_version_from_fbc_fragment: Label \"com.redhat.fbc.openshift.version\" must contain a non-empty JSON array, got: v4.19"
+    EXPECTED_RESPONSE="get_ocp_version_from_fbc_fragment: Label \"dev.konflux-ci.fbc.openshift.versions\" must contain a non-empty JSON array, got: v4.19"
     [[ "${EXPECTED_RESPONSE}" = "${output}" && "$status" -eq 2 ]]
 
 }
@@ -593,7 +593,7 @@ teardown() {
 @test "Get OCP version from fragment: registry/fbc-fragment@label-empty-array (label present but [] -> error)" {
     # What it tests: rejects empty array.
     run get_ocp_version_from_fbc_fragment registry/fbc-fragment@label-empty-array
-    EXPECTED_RESPONSE="get_ocp_version_from_fbc_fragment: Label \"com.redhat.fbc.openshift.version\" must contain a non-empty JSON array, got: []"
+    EXPECTED_RESPONSE="get_ocp_version_from_fbc_fragment: Label \"dev.konflux-ci.fbc.openshift.versions\" must contain a non-empty JSON array, got: []"
     [[ "${EXPECTED_RESPONSE}" = "${output}" && "$status" -eq 2 ]]
 }
 
