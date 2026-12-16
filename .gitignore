@@ -1,0 +1,6 @@
+# Python build and test artifacts, from python/ and unittests_python/
+__pycache__/
+*.pyc
+.coverage
+coverage.xml
+.pytest_cache/

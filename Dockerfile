@@ -39,6 +39,8 @@ RUN rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release ${PATH_TO_ART}/RPM-
     golang \
     python3-file-magic \
     python3-pip \
+    python3-requests \
+    python3-pyyaml \
     ShellCheck \
     csmock-plugin-shellcheck-core \
     libicu \
@@ -119,5 +121,7 @@ COPY test/selftest.sh /selftest.sh
 COPY test/utils.sh /utils.sh
 COPY parsers/parse_to_cve_oriented_output.jq /parse_to_cve_oriented_output.jq
 COPY parsers/parse_acs_to_rhsa.jq /parse_acs_to_rhsa.jq
+
+COPY python/stale_image_check.py /usr/local/bin/stale_image_check.py
 
 ENTRYPOINT ["/usr/bin/bash"]
