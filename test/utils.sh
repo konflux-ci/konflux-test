@@ -428,7 +428,7 @@ get_ocp_version_from_fbc_fragment() {
   # Attempt to retrieve the ocp version list from the fbc-fragment labels
   ocp_version_list_raw=$(
     get_image_labels "$FBC_FRAGMENT" \
-      | grep -m1 '^com.redhat.fbc.openshift.version='
+      | grep -m1 '^dev.konflux-ci.fbc.openshift.versions='
   )
 
   # Check if the label is present within labels (If yes, check content, if not use the base image ocp version)
@@ -437,7 +437,7 @@ get_ocp_version_from_fbc_fragment() {
 
     # Fail if the label content is not an array or an empty array
     if ! jq -e 'type=="array" and length>0' >/dev/null 2>&1 <<<"$ocp_version_list"; then
-      echo "get_ocp_version_from_fbc_fragment: Label \"com.redhat.fbc.openshift.version\" must contain a non-empty JSON array, got: $ocp_version_list" >&2
+      echo "get_ocp_version_from_fbc_fragment: Label \"dev.konflux-ci.fbc.openshift.versions\" must contain a non-empty JSON array, got: $ocp_version_list" >&2
       exit 2
     fi
 
