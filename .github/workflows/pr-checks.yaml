@@ -125,6 +125,27 @@ jobs:
       - name: Test
         run: bats unittests_bash
 
+  python_unittests:
+    name: python_unittests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Install required packages
+        run: python -m pip install pytest pytest-cov requests pyyaml
+
+      - name: Test
+        run: pytest unittests_python --cov=python --cov-report=xml
+
+      - name: Upload test coverage report
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        if: always()
+
   shellcheck:
     name: Shellcheck
     runs-on: ubuntu-latest
