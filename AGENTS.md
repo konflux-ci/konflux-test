@@ -15,8 +15,10 @@ This is the Konflux-test repository for building the image of the same name. The
 policies/              # OPA/conftest policies written in Rego that are used in Konflux Tekton tasks for validating formatted outputs
 test/                  # Bash utility functions which are used in Tekton steps along with associated test files
 parsers/               # JQ parsers for transforming JSON outputs
+python/                # Standalone Python utilities which are copied onto $PATH in the image
 unittests/             # OPA Rego unit tests for policies contained in the policies/ directory
 unittests_bash/        # Bats-powered unit tests for bash utility functions contained in the test/ directory
+unittests_python/      # Pytest unit tests for the scripts contained in the python/ directory
 .tekton/               # Tekton build PipelineRuns which create Tekton bundle images
 integration-tests/     # Tekton integration test PipelineRuns for validating the image's functionality
 rpms.*                 # Contain packages that are built hermetically with their corresponding location
@@ -37,6 +39,9 @@ Parser files in `parsers/` are referenced two ways:
 - **Absolute paths** (`/<name>.jq`) in Tekton task step scripts — the Dockerfile copies parsers to the container root for this purpose
 
 Both paths are intentional. New parser functions in `test/utils.sh` should use the relative `parsers/` prefix, matching the existing `parse_acs_output` convention.
+
+### Python utilities
+Scripts in `python/` are standalone executables, not an installed package. The Dockerfile copies each one to `/usr/local/bin/`, so Tekton task steps invoke them by bare name. Their third-party imports must be satisfied by RPMs declared in `rpms.in.yaml`, since the hermetic build cannot `pip install` from the network. The tests in `unittests_python/` import them through `unittests_python/conftest.py`, which puts `python/` on `sys.path`.
 
 ### Image-hosted utilities
 The `konflux-test` image also contains additional utilities (binaries, scripts, etc.) which are required by the Konflux CI Tekton tasks. See the `Dockerfile` for more details on them.
@@ -68,4 +73,5 @@ External binaries, tools, and archives must be declared in `artifacts.lock.yaml`
 - Don't add trailing newlines at the end of file, last newline character is at the end of code
 - Make sure that the OPA Rego policies are covered by unit tests in the `unittests` directory
 - Make sure that the bash functions are covered by unit tests in the `unittests_bash` directory
+- Make sure that the Python scripts are covered by unit tests in the `unittests_python` directory
 - Make sure that the Dockerfile is well-formatted and does not include unnecessary layers
