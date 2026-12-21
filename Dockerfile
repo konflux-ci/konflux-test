@@ -11,7 +11,7 @@ RUN tar -xzf /cachi2/output/deps/generic/check-payload-${CHECK_PAYLOAD_VERSION}.
 
 FROM quay.io/konflux-ci/buildah-task:latest@sha256:4c470b5a153c4acd14bf4f8731b5e36c61d7faafe09c2bf376bb81ce84aa5709 AS buildah-task-image
 FROM quay.io/konflux-ci/task-runner:5.0.0@sha256:dc396062b050229b8dd43964b7c6653146f1ad5936c98b8d8914c5422ca7186f AS appstudio-utils
-FROM registry.redhat.io/openshift4/ose-tools-rhel9@sha256:d76b7ec587ba8d8b29cf709d9db0eb1fa3117e20650989c3b35095f395db0313 as oc-bin
+FROM registry.redhat.io/openshift4/ose-tools-rhel9@sha256:0effc285b362c3c1bdd8e7b10ec4feb4ce0b8d98692f565d994ee6b2044e0df4 as oc-bin
 FROM registry.access.redhat.com/ubi9/ubi:9.8-1782365825
 
 # Note that the version of OPA used by pr-checks must be updated manually to reflect conftest updates
