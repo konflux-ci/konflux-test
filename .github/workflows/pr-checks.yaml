@@ -97,7 +97,7 @@ jobs:
           | jq -j -r 'if .coverage < 100 then "ERROR: Code coverage threshold not met: got \(.coverage) instead of 100.00\n" | halt_error(1) else "" end'
 
       - name: Upload test coverage report
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         if: always()
 
   bash_unittests:
@@ -143,7 +143,7 @@ jobs:
         run: pytest unittests_python --cov=python --cov-report=xml
 
       - name: Upload test coverage report
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         if: always()
 
   shellcheck:
